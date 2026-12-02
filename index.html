@@ -225,6 +225,11 @@ table.rt td.pre{text-align:left;font-weight:700;background:var(--acc-soft)}table
 .cardx h4{margin:0 0 .3em;font:800 .95em var(--f-d);color:var(--bc,var(--acc))}.cardx h4 em{float:right;font-style:normal;color:var(--ink)}
 .cardx ul{margin:0;padding-left:1.1em;font-size:.85em}.cardx li{margin:.2em 0}
 .cardx.big{font-size:1em}
+.pts{display:flex;flex-wrap:wrap;gap:.4em}
+.pt{border:2px solid var(--sc);border-radius:999px;background:var(--bg);padding:.2em .8em;font:600 max(12px,.62em) var(--f-b);color:var(--ink);text-align:left}
+.pt b{color:var(--sc);margin-right:.3em}.pt[aria-pressed=true]{background:var(--sc);color:var(--bg)}.pt[aria-pressed=true] b{color:inherit}
+.dk-sc{font:800 14px var(--f-d);color:var(--ink);background:var(--acc-soft);border-radius:999px;padding:.35em .9em;white-space:nowrap}
+.cardx .sn{color:var(--ink3);font-style:normal;font-size:.8em}
 .dk-nav{display:flex;align-items:center;gap:.6em;flex:0 0 auto}
 .dk-nav .btn{font-size:14px;padding:.5em 1em}
 .dk-dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;flex:1;align-items:center}
@@ -1341,6 +1346,11 @@ Object.assign(UI,{
 });
 const SCOL=['var(--c1)','var(--c4)','var(--c2)','var(--c1)','var(--c3)','var(--c4)'];
 const SIC=['<path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/>','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>','<path d="M9 2h6M10 2v6L4 19a2 2 0 002 3h12a2 2 0 002-3l-6-11V2"/>','<path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5z"/><path d="M8 7h8M8 11h6"/>','<path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16z"/>','<path d="M3 12a9 9 0 0115-6.7L21 8M21 3v5h-5M21 12a9 9 0 01-15 6.7L3 16M3 21v-5h5"/>'];
+const SPT={hook:[0],qs:[0],ido:[1],wedo:[1],udo:[1,2],rt:[2],report:[3],key:[4],life:[5],algo:[6,7,8],lv0:[6,7,8],lv1:[6,7,8],lv2:[6,7,8],refl:[9]};
+Object.assign(UI,{sl:['Слайд','Слайд'],ptsT:['Баллы за этот слайд (нажмите, чтобы отметить)','Осы слайд үшін балдар (белгілеу үшін басыңыз)'],ptsS:['Баллы по критериям','Критерийлер бойынша балдар']});
+const scKey=()=>cur().n+'|';
+const scArr=()=>ST.scores[scKey()]||(ST.scores[scKey()]=Array(10).fill(0));
+const scSum=()=>(ST.scores[scKey()]||[]).reduce((a,b)=>a+(b?1:0),0);
 let SL=[],DK={inner:null};
 function slidesFor(x){const L=LANG,out=[];
   const add=(st,id,title,build,o)=>out.push({st,id,title,build,o:o||{}});
@@ -1359,8 +1369,8 @@ function slidesFor(x){const L=LANG,out=[];
   add(1,'goals',UI.gTitle?U('gTitle'):'',h=>{h.append(el('div','sl-sub',U('gSub')));x.goals[L].forEach(g=>h.append(el('div','goal',`<span>${md(g)}</span>`)))});
   add(1,'succ',U('sTitle'),h=>{const g=el('div','stems');UI.sp[L].forEach((t,i)=>{const s=el('div','stem',`<small>${i+1}</small>${esc(t)}`);g.append(s)});h.append(g);
     const k=lessonKTP();if(k.length){h.append(el('div','sl-sub',U('obj')));const c=el('div','chips');k.forEach(([a,t])=>c.append(el('span','chip',`<b>${a}</b> ${esc(t)}`)));h.append(c)}});
-  add(1,'crit',U('hTitle'),h=>{const by={};rubric(x).forEach(([st,pt,tx])=>{(by[st]=by[st]||{pt:0,it:[]});by[st].pt+=pt;by[st].it.push(tx.split(/:\s/)[0])});
-    const g=el('div','stems');Object.keys(by).forEach(k=>{const s=+k,c=el('div','cardx',`<h4>${s+1}. ${esc(stageName(s))} <em>${by[k].pt} ${U('pt')}</em></h4><ul>${by[k].it.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`);c.style.setProperty('--bc',SCOL[s]);g.append(c)});h.append(g);
+  add(1,'crit',U('hTitle'),h=>{const by={};rubric(x).forEach(([st,pt,tx],i)=>{(by[st]=by[st]||{pt:0,it:[]});by[st].pt+=pt;const no=out.findIndex(z=>(SPT[z.id]||[]).includes(i))+1;by[st].it.push(esc(tx.split(/:\s/)[0])+(no?` <em class="sn">· ${U('sl')} ${no}</em>`:''))});
+    const g=el('div','stems');Object.keys(by).forEach(k=>{const s=+k,c=el('div','cardx',`<h4>${s+1}. ${esc(stageName(s))} <em>${by[k].pt} ${U('pt')}</em></h4><ul>${by[k].it.map(t=>`<li>${t}</li>`).join('')}</ul>`);c.style.setProperty('--bc',SCOL[s]);g.append(c)});h.append(g);
     h.append(el('div','sl-sub',U('scNote')))});
   /* 3 · Исследование: Я делаю → Мы делаем → Вы делаете */
   add(2,'task',U('task'),h=>{h.append(el('div','card',md(x.explore[L])));const c=el('div','chips');UI.roles[L].forEach((r,i)=>c.append(el('span','chip'+(i===0?' acc':''),`${i+1} · ${esc(r)}`)));h.append(c);h.append(el('div','meta',`${U('res')}: ${esc(x.res[L])}`))});
@@ -1401,12 +1411,13 @@ function renderDeck(){const b=$('#board');b.className='board deck';b.innerHTML='
   const s=SL[ST.slide],fr=el('div','sl'),inner=el('div','sl-in');fr.style.setProperty('--sc',SCOL[s.st]);fr.append(inner);
   inner.append(el('div','sl-hd',`<span>${U('steps')} ${s.st+1} · ${esc(stageName(s.st))} · ${stageMin(s.st)} ${U('min')}</span><b>${ST.slide+1} / ${SL.length}</b>`));
   if(!s.o.notitle&&s.title)inner.append(el('div','sl-t',esc(s.title)));
+  const pidx=SPT[s.id]||[];if(pidx.length){const R=rubric(cur()),row=el('div','pts');pidx.forEach(i=>{const b=el('button','pt',`<b>★ ${R[i][1]}</b> ${esc(R[i][2].split(/:\s/)[0])}`);b.title=U('ptsT');b.setAttribute('aria-pressed',!!(ST.scores[scKey()]||[])[i]);b.onclick=()=>{const a=scArr();a[i]=a[i]?0:1;b.setAttribute('aria-pressed',!!a[i]);save();const c=document.querySelector('.dk-sc');if(c)c.textContent='★ '+scSum()+'/10'};row.append(b)});inner.append(row)}
   s.build(inner);
   const ic=el('div','sl-ic',ico(SIC[s.st]));fr.append(ic);
   const nav=el('div','dk-nav'),pv=el('button','btn',`← ${U('prev')}`),nx=el('button','btn pri',`${U('next')} →`),dots=el('div','dk-dots');
   pv.onclick=()=>deckGo(ST.slide-1);nx.onclick=()=>deckGo(ST.slide+1);
   SL.forEach((d,i)=>{const bt=el('button','dk-dot'+(i<ST.slide?' past':'')+((i===0||SL[i-1].st!==d.st)?' first':''));bt.style.setProperty('--sc',SCOL[d.st]);bt.title=(d.title||esc(x_topic()))+' · '+stageName(d.st);if(i===ST.slide)bt.setAttribute('aria-current','true');bt.onclick=()=>deckGo(i);dots.append(bt)});
-  nav.append(pv,dots,nx);b.append(fr,nav);
+  const scb=el('div','dk-sc','★ '+scSum()+'/10');scb.title=U('ptsS');nav.append(pv,dots,scb,nx);b.append(fr,nav);
   DK.inner=inner;DK.o=s.o;requestAnimationFrame(fitDeck);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(DK.inner===inner)fitDeck()})}
 const x_topic=()=>cur().topic[LANG];
 function deckGo(k){if(k<0){if(ST.n>1){ST.n--;ST.slide=1e6;ST.stage=5;lessonChanged()}return}
